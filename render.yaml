@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: qqq-gex
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run app.py --server.address 0.0.0.0 --server.port $PORT --server.headless true --browser.gatherUsageStats false
+    plan: free
+    envVars:
+      - key: APP_PASSWORD
+        sync: false
+      - key: FLASHALPHA_API_KEY
+        sync: false
