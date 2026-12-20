@@ -28,6 +28,17 @@ Start the app:
 streamlit run app.py
 ```
 
+Or, from this project directory, use the local npm launcher:
+
+```powershell
+npm start
+```
+
+`npm start` uses the local `.venv313` Python environment and enables Streamlit
+`runOnSave`, so saved Python changes rerun the app. It is a project-local
+launcher; it does not restart an already-running server or stop a process that
+is already using port 8501.
+
 Do not share or commit API keys. If a key has been exposed, regenerate it with
 FlashAlpha before putting the replacement in the secrets file.
 
@@ -44,6 +55,15 @@ FlashAlpha before putting the replacement in the secrets file.
   the old snapshot. NQ reference price is entered manually and saved alongside
   the snapshot.
 - `QQQ_SNAPSHOT_PATH` can override the default snapshot path.
+- The required snapshot field is a positive finite `qqq_price`. QQQ walls,
+  gamma flip, net GEX and timestamps are optional; invalid optional fields are
+  shown as unavailable instead of rejecting the whole snapshot.
+- The dashboard uses `as_of` to estimate QQQ price age. A missing or invalid
+  `as_of` is shown as "QQQ price timestamp unknown". Data at least 30 minutes
+  old receives a staleness warning. `fetched_at` is not used as the price age.
+- A saved NQ reference is accepted only when it is plausible for the current
+  QQQ price and is within 5% of the saved reference. Invalid saved values are
+  ignored instead of being reused.
 
 Render's free service does not provide persistent local disk across all
 restarts/redeploys. This file-based cache therefore survives local restarts,
@@ -62,6 +82,18 @@ This rescales price levels only. It does not transform QQQ options exposure
 into NQ options exposure. NQ and QQQ can diverge due to futures basis, trading
 hours, and other market effects.
 
+The dashboard labels these values as "Scaled QQQ ... (NQ scale)" to make clear
+that they are QQQ levels translated to the NQ price scale.
+
 FlashAlpha data may be delayed or incomplete. Open interest does not disclose
 dealer long/short positions. This dashboard is informational, not a trading
 signal or financial advice.
+
+## Tests
+
+The pure validation, parsing, mapping and staleness logic lives in `core.py`.
+Run its focused test suite with:
+
+```powershell
+py -m unittest discover -s tests -v
+```
